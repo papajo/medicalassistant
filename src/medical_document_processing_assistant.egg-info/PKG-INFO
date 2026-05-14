@@ -1,0 +1,21 @@
+Metadata-Version: 2.4
+Name: medical-document-processing-assistant
+Version: 1.0.0
+Summary: AI-powered medical document processing with standardized medical coding
+Requires-Python: >=3.10
+Requires-Dist: strands-agents>=0.1.0
+Requires-Dist: strands-agents-tools>=0.1.0
+Requires-Dist: boto3>=1.28.0
+Requires-Dist: urllib3>=2.6.0
+Requires-Dist: pillow>=10.0.0
+Requires-Dist: pypdf>=3.15.0
+Requires-Dist: requests>=2.31.0
+Requires-Dist: python-dotenv>=1.0.0
+Requires-Dist: pandas>=2.0.0
+Requires-Dist: fastapi>=0.109.0
+Requires-Dist: uvicorn>=0.27.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0.0; extra == "dev"
+Requires-Dist: pytest-cov>=4.1.0; extra == "dev"
+Requires-Dist: pytest-mock>=3.12.0; extra == "dev"
+Requires-Dist: httpx>=0.26.0; extra == "dev"

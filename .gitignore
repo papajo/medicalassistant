@@ -1,0 +1,6 @@
+.env
+.env.example
+__pycache__
+CLAUDE.md
+AWSCLIV2.pkg
+pyproject.toml
