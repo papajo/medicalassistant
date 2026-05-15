@@ -1,0 +1,56 @@
+
+--- Document Processing Result ---
+
+----------------------------------
+
+--- Clinical Note Result ---
+
+----------------------------------
+
+--- Document Processing Result ---
+
+----------------------------------
+
+--- Sample Note Result ---
+
+----------------------------------
+
+--- Sample Note Result ---
+
+----------------------------------
+
+--- Sample Note Result ---
+**Diagnoses:**
+- Seizure (ICD-10 Code: G40)
+- Frequent Headaches (ICD-10 Code: C92)
+
+**Medications:**
+- Topamax 50 mg daily (℞: Oral, Q.D., St. A.M.)
+
+**Treatments and Referrals:**
+- Referral order to Neurologist
+- Follow-up as Scheduled
+
+----------------------------------
+
+--- Sample Note Result ---
+**Diagnoses:**
+1. **Seizure** (ICD-10: G40)
+2. **Frequent headaches** (ICD-10: I63)
+
+**Medications with Medical Codes:**
+1. **Topamax 50 mg daily at breakfast**
+   - Drug: Topamax
+   - Dose: 50 mg
+   - Frequency: Daily
+   - Time of Administration: Breakfast
+
+**Treatments:**
+- **Follow-up as scheduled**: This is not a specific treatment but an instruction to follow up with the healthcare provider as per the original schedule.
+
+**Referral Orders:**
+1. **Referral to neurologist**
+
+Please note that for precise medical coding, it would be beneficial to consult with a certified coder or physician who can provide more detailed and accurate codes based on additional patient information.
+
+----------------------------------

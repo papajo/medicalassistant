@@ -101,11 +101,16 @@ batch_jobs: dict = {}
 @app.get("/api/v1/health", response_model=HealthResponse, tags=["Health"])
 async def health_check():
     """Health check endpoint."""
-    return HealthResponse(
-        status="healthy",
-        version="1.0.0",
-        timestamp=datetime.now().isoformat()
-    )
+    from ..services.llm_service import llm_service
+    
+    llm_health = llm_service.health_check()
+    
+    return {
+        "status": "healthy",
+        "version": "1.0.0",
+        "timestamp": datetime.now().isoformat(),
+        "llm_providers": llm_health
+    }
 
 
 # Document Processing Endpoints
@@ -123,19 +128,73 @@ async def process_document(
         )
     
     doc_id = f"doc_{uuid.uuid4().hex[:12]}"
+    created_at = datetime.now().isoformat()
     
     document_store[doc_id] = {
         "document_id": doc_id,
         "status": "processing",
-        "created_at": datetime.now().isoformat(),
+        "created_at": created_at,
         "file": file.filename if file else None,
-        "clinical_text": clinical_text
+        "clinical_text": clinical_text,
+        "diagnoses": [],
+        "medications": [],
+        "procedures": [],
+        "metadata": {}
     }
+    
+    try:
+        extracted_text = ""
+        
+        if file:
+            import tempfile
+            with tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(file.filename)[1]) as tmp:
+                content = await file.read()
+                tmp.write(content)
+                tmp_path = tmp.name
+            
+            from ..tools.document_processor import process_document
+            extracted_text = process_document(tmp_path)
+            os.unlink(tmp_path)
+        else:
+            extracted_text = clinical_text
+        
+        if "error" in extracted_text.lower():
+            document_store[doc_id]["status"] = "failed"
+            document_store[doc_id]["metadata"]["error"] = extracted_text
+        else:
+            from ..services.llm_service import llm_service
+            import json
+            
+            diagnoses_json = llm_service.extract_structured_data(extracted_text, "diagnoses")
+            medications_json = llm_service.extract_structured_data(extracted_text, "medications")
+            procedures_json = llm_service.extract_structured_data(extracted_text, "procedures")
+            
+            try:
+                document_store[doc_id]["diagnoses"] = json.loads(diagnoses_json)
+            except:
+                document_store[doc_id]["diagnoses"] = [{"diagnosis": diagnoses_json}]
+            
+            try:
+                document_store[doc_id]["medications"] = json.loads(medications_json)
+            except:
+                document_store[doc_id]["medications"] = [{"medication": medications_json}]
+            
+            try:
+                document_store[doc_id]["procedures"] = json.loads(procedures_json)
+            except:
+                document_store[doc_id]["procedures"] = [{"procedure": procedures_json}]
+            
+            document_store[doc_id]["status"] = "completed"
+            document_store[doc_id]["metadata"]["extracted_text"] = extracted_text[:1000]
+    
+    except Exception as e:
+        document_store[doc_id]["status"] = "failed"
+        document_store[doc_id]["metadata"]["error"] = str(e)
     
     return DocumentResponse(
         document_id=doc_id,
-        status="processing",
-        created_at=document_store[doc_id]["created_at"]
+        status=document_store[doc_id]["status"],
+        created_at=created_at
     )
 
 

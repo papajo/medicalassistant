@@ -3,7 +3,7 @@
 import json
 from strands import tool
 from ..services.medical_coding_api import medical_coding_api
-from ..services.bedrock_service import bedrock_service
+from ..services.llm_service import llm_service
 
 
 @tool
@@ -13,7 +13,7 @@ def get_icd(diagnosis: str) -> str:
         return medical_coding_api.get_icd10_codes(diagnosis)
     except Exception as e:
         try:
-            return bedrock_service.lookup_medical_code(diagnosis, "ICD-10", "Find the most appropriate ICD-10 codes")
+            return llm_service.lookup_medical_code(diagnosis, "ICD-10", "Find the most appropriate ICD-10 codes")
         except Exception as inner_e:
             return json.dumps({"error": f"Error: {str(e)}. Fallback: {str(inner_e)}", "diagnosis": diagnosis})
 
@@ -25,7 +25,7 @@ def get_rx(medication: str) -> str:
         return medical_coding_api.get_rxnorm_codes(medication)
     except Exception as e:
         try:
-            return bedrock_service.lookup_medical_code(medication, "RxNorm", "Find the most appropriate RxNorm codes")
+            return llm_service.lookup_medical_code(medication, "RxNorm", "Find the most appropriate RxNorm codes")
         except Exception as inner_e:
             return json.dumps({"error": f"Error: {str(e)}. Fallback: {str(inner_e)}", "medication": medication})
 
@@ -37,7 +37,7 @@ def get_snomed(treatment: str) -> str:
         return medical_coding_api.get_snomed_codes(treatment)
     except Exception as e:
         try:
-            return bedrock_service.lookup_medical_code(treatment, "SNOMED CT", "Find the most appropriate SNOMED CT codes")
+            return llm_service.lookup_medical_code(treatment, "SNOMED CT", "Find the most appropriate SNOMED CT codes")
         except Exception as inner_e:
             return json.dumps({"error": f"Error: {str(e)}. Fallback: {str(inner_e)}", "treatment": treatment})
 
@@ -51,7 +51,7 @@ Output format: [{{"diagnosis": "...", "ICD10_code": "...", "description": "...",
 Clinical text: {clinical_text}"""
 
     try:
-        return bedrock_service.extract_structured_data(prompt, "diagnoses")
+        return llm_service.extract_structured_data(prompt, "diagnoses")
     except Exception as e:
         return json.dumps([{"diagnosis": "Error", "ICD10_code": "Error", "error": str(e), "confidence_score": "0%"}])
 
@@ -65,7 +65,7 @@ Output format: [{{"medication": "...", "RxNorm_code": "...", "description": "...
 Clinical text: {clinical_text}"""
 
     try:
-        return bedrock_service.extract_structured_data(prompt, "medications")
+        return llm_service.extract_structured_data(prompt, "medications")
     except Exception as e:
         return json.dumps([{"medication": "Error", "RxNorm_code": "Error", "error": str(e), "confidence_score": "0%"}])
 
@@ -79,6 +79,6 @@ Output format: [{{"procedure": "...", "SNOMED_code": "...", "description": "..."
 Clinical text: {clinical_text}"""
 
     try:
-        return bedrock_service.extract_structured_data(prompt, "procedures")
+        return llm_service.extract_structured_data(prompt, "procedures")
     except Exception as e:
         return json.dumps([{"procedure": "Error", "SNOMED_code": "Error", "error": str(e), "confidence_score": "0%"}])

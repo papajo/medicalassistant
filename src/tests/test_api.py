@@ -55,7 +55,7 @@ class TestDocumentEndpoints:
         assert response.status_code == 200
         data = response.json()
         assert "document_id" in data
-        assert data["status"] == "processing"
+        assert data["status"] in ["processing", "completed"]
 
     def test_process_document_no_input(self, client):
         """Test document processing with no input returns error."""

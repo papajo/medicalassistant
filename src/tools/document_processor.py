@@ -4,7 +4,7 @@ import os
 import json
 from pypdf import PdfReader
 from strands import tool
-from ..services.bedrock_service import bedrock_service
+from ..services.llm_service import llm_service
 from ..utils.config import config
 
 
@@ -33,13 +33,12 @@ def process_document(file_path: str) -> str:
 
     try:
         if file_extension == '.pdf':
-            try:
-                return _use_bedrock_for_document(file_path)
-            except Exception as e:
-                print(f"Bedrock processing failed, falling back to PDF extraction: {str(e)}")
-                return _process_pdf_traditional(file_path)
+            text = _process_pdf_traditional(file_path)
+            if "error" in text.lower() or "image-based" in text.lower():
+                return _use_ocr_fallback(file_path)
+            return text
         else:
-            return _use_bedrock_for_document(file_path)
+            return _use_ocr_fallback(file_path)
 
     except Exception as e:
         return json.dumps({"error": f"Error processing document: {str(e)}"})
@@ -56,15 +55,68 @@ def _process_pdf_traditional(file_path: str) -> str:
         if len(text.strip()) > 50:
             return text
 
-        return json.dumps({"error": "PDF appears to be image-based and requires Bedrock for processing"})
+        return json.dumps({"warning": "PDF appears to be image-based, trying OCR..."})
 
     except Exception as e:
         return json.dumps({"error": f"Error processing PDF: {str(e)}"})
 
 
-def _use_bedrock_for_document(file_path: str) -> str:
-    """Use Amazon Bedrock for document processing."""
+def _use_ocr_fallback(file_path: str) -> str:
+    """Use free OCR (Tesseract) for image-based documents."""
     try:
-        return bedrock_service.process_document(file_path)
+        import pytesseract
+        from PIL import Image
+
+        file_extension = os.path.splitext(file_path)[1].lower()
+
+        # For PDFs, use pdf2image to convert pages to images first
+        if file_extension == '.pdf':
+            return _process_pdf_with_tesseract(file_path)
+
+        # For images, use PIL directly
+        image = Image.open(file_path)
+        text = pytesseract.image_to_string(image, config='--psm 6 --oem 3')
+
+        if text.strip():
+            return llm_service.process_document(text)
+
+        return json.dumps({"error": "OCR produced no text"})
+
+    except ImportError:
+        return json.dumps({"error": "pytesseract not installed. Install: pip install pytesseract"})
     except Exception as e:
-        raise Exception(f"Error using Bedrock for document processing: {str(e)}")
+        return json.dumps({"error": f"OCR failed: {str(e)}"})
+
+
+def _process_pdf_with_tesseract(file_path: str) -> str:
+    """Extract text from PDF using Tesseract OCR via pdf2image."""
+    try:
+        from pdf2image import convert_from_path
+        import pytesseract
+
+        images = convert_from_path(file_path, dpi=300)
+        if not images:
+            return json.dumps({"error": "No pages found in PDF"})
+
+        full_text = ""
+        for page_num, image in enumerate(images, 1):
+            page_text = pytesseract.image_to_string(image, config='--psm 6')
+            full_text += f"[Page {page_num}]\n{page_text}\n\n"
+
+        if len(full_text.strip()) > 50:
+            return llm_service.process_document(full_text)
+
+        return json.dumps({"error": "OCR produced no readable text"})
+
+    except ImportError:
+        return json.dumps({"error": "pdf2image not installed. Install: pip install pdf2image"})
+    except Exception as e:
+        return json.dumps({"error": f"PDF OCR failed: {str(e)}"})
+
+
+def _use_llm_for_document(file_path: str) -> str:
+    """Use LLM service for document processing."""
+    try:
+        return llm_service.process_document(file_path)
+    except Exception as e:
+        raise Exception(f"Error using LLM for document processing: {str(e)}")

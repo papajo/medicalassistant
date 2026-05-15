@@ -1,6 +1,30 @@
 .env
 .env.example
-__pycache__
+
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+
+# Python packaging metadata
+*.egg-info/
+
+# OS junk
+.DS_Store
+
+# Local/secret/temporary files
 CLAUDE.md
 AWSCLIV2.pkg
+
+# Tooling / logs
+*.log
+
+# Virtual environments
+.venv/
+venv/
+
+# Ignore local config overrides (if any)
+*.local
+
+# Retain pyproject.toml
 pyproject.toml
+

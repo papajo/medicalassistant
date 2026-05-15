@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "workspace": {
+    "name": "medical-document-processing-assistant",
+    "createdAt": 1778800428311,
+    "preset": "starter"
+  },
+  "authorizedRoots": [
+    "/Users/padoshi/Projects/strands-agents/samples/python/04-industry-use-cases/healthcare/medical-document-processing-assistant"
+  ],
+  "reload": null
+}
